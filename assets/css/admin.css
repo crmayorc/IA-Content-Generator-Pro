@@ -1,0 +1,46 @@
+/**
+ * Admin Styles - AI Content Generator Pro v1.2.1
+ * @package AIContentGeneratorPro
+ */
+
+.aicgp-admin-page { margin: 20px 20px 20px 0; }
+.aicgp-admin-page * { box-sizing: border-box; }
+.aicgp-admin-page .wrap { margin: 0; padding: 0; }
+.aicgp-admin-page h1, .aicgp-admin-page h2, .aicgp-admin-page h3 { margin: 0; padding: 0; font-weight: 600; }
+#wpbody-content { padding-bottom: 0; }
+
+/* Dark Theme */
+.aicgp-admin-page {
+    background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%);
+    min-height: calc(100vh - 32px);
+}
+
+/* Button Fixes */
+.aicgp-admin-page .heroui-button {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Checkbox Animation */
+.heroui-checkbox-box svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.15s ease;
+    color: #fff;
+    width: 12px;
+    height: 12px;
+}
+.heroui-checkbox-checked svg {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Toast Position */
+.aicgp-admin-page .heroui-toast-container {
+    bottom: 56px;
+    right: 24px;
+}
+
+/* Responsive */
+@media (max-width: 782px) {
+    .aicgp-admin-page { margin: 10px; }
+}
