@@ -1,18 +1,21 @@
 /**
- * Admin Styles - AI Content Generator Pro v1.2.1
+ * Admin Styles - AI Content Generator Pro
  * @package AIContentGeneratorPro
+ * 
+ * Complementary styles for WordPress admin integration
  */
 
-.aicgp-admin-page { margin: 20px 20px 20px 0; }
+.aicgp-admin-page { margin: 0; padding: 0; }
 .aicgp-admin-page * { box-sizing: border-box; }
 .aicgp-admin-page .wrap { margin: 0; padding: 0; }
 .aicgp-admin-page h1, .aicgp-admin-page h2, .aicgp-admin-page h3 { margin: 0; padding: 0; font-weight: 600; }
 #wpbody-content { padding-bottom: 0; }
 
-/* Dark Theme */
+/* Dark Theme Base */
 .aicgp-admin-page {
-    background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%);
+    background: var(--aicgp-bg-primary, #0A0E17);
     min-height: calc(100vh - 32px);
+    color: var(--aicgp-text-primary, #FFFFFF);
 }
 
 /* Button Fixes */
@@ -40,7 +43,46 @@
     right: 24px;
 }
 
+/* WordPress Admin Bar Adjustment */
+body.admin-bar .aicgp-admin-page {
+    min-height: calc(100vh - 32px);
+}
+
 /* Responsive */
 @media (max-width: 782px) {
-    .aicgp-admin-page { margin: 10px; }
+    .aicgp-admin-page { margin: 0; }
+}
+
+/* Fix WordPress default form elements in dark theme */
+.aicgp-admin-page input[type="text"],
+.aicgp-admin-page input[type="password"],
+.aicgp-admin-page input[type="email"],
+.aicgp-admin-page input[type="number"],
+.aicgp-admin-page select,
+.aicgp-admin-page textarea {
+    background: var(--aicgp-bg-tertiary, #1F2937);
+    border: 1px solid var(--aicgp-border-color, #2A3548);
+    color: var(--aicgp-text-primary, #FFFFFF);
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+.aicgp-admin-page input:focus,
+.aicgp-admin-page select:focus,
+.aicgp-admin-page textarea:focus {
+    border-color: var(--aicgp-neon-blue, #00D4FF);
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+    outline: none;
+}
+
+/* WordPress notice override within plugin pages */
+.aicgp-admin-page .notice {
+    background: var(--aicgp-bg-secondary, #111827);
+    border-color: var(--aicgp-border-color, #2A3548);
+    color: var(--aicgp-text-secondary, #B8C5D6);
+}
+
+.aicgp-admin-page .notice h2,
+.aicgp-admin-page .notice h3 {
+    color: var(--aicgp-text-primary, #FFFFFF);
 }

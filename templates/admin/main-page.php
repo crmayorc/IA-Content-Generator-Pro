@@ -1,11 +1,9 @@
 <?php
 /**
  * Main Dashboard - AI Content Generator Pro
- * Panel Principal con KPIs y Resumen
+ * Dashboard tipo aplicación con Sidebar
  * 
  * @package AIContentGeneratorPro
- * @requires PHP 8.0
- * @requires WordPress 6.0
  */
 
 if (!defined('ABSPATH')) {
@@ -14,292 +12,339 @@ if (!defined('ABSPATH')) {
 
 $providers = get_option('aicgp_providers', array());
 $token_stats = get_option('aicgp_token_stats', array());
-$token_optimizer = AICGP_Token_Optimizer::get_instance();
 $log_stats = AICGP_System_Logger::get_instance()->get_stats();
+$theme_mode = aicgp_get_theme_mode();
+
+// Get dynamic percentage change for tokens
+$token_change = aicgp_get_token_percentage_change();
 
 $connected = 0;
+$total_providers = count($providers);
 foreach ($providers as $p) {
     if (!empty($p['connected'])) {
         $connected++;
     }
 }
 ?>
-<div class="wrap aicgp-wrap">
-    <!-- Header -->
-    <div class="aicgp-header">
-        <div>
-            <h1>AI Content Generator Pro</h1>
-            <p class="aicgp-version">Version <?php echo esc_html(AICGP_VERSION); ?> | Sistema de generacion con IA</p>
+<div class="aicgp-dashboard">
+    
+    <!-- Sidebar Navigation -->
+    <nav class="aicgp-sidebar" style="width: 260px; background: var(--aicgp-bg-secondary); border-right: 1px solid var(--aicgp-border-color); padding: 20px 0; position: fixed; height: 100vh; overflow-y: auto;">
+        <!-- Logo -->
+        <div style="padding: 0 20px 20px; border-bottom: 1px solid var(--aicgp-border-color);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 42px; height: 42px; background: linear-gradient(135deg, var(--aicgp-neon-blue), var(--aicgp-neon-purple)); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <span class="dashicons dashicons-superhero" style="color: white; font-size: 22px;"></span>
+                </div>
+                <div>
+                    <div style="font-weight: 700; font-size: 16px; color: var(--aicgp-text-primary);">AI Content</div>
+                    <div style="font-size: 11px; color: var(--aicgp-neon-green);">v<?php echo AICGP_VERSION; ?></div>
+                </div>
+            </div>
         </div>
-        <div class="aicgp-header-actions">
-            <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-btn aicgp-btn-primary">
-                <span class="dashicons dashicons-admin-customizer"></span>
-                Generar Contenido
+        
+        <!-- Theme Toggle Switch -->
+        <div style="padding: 16px 20px; border-bottom: 1px solid var(--aicgp-border-color);">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="font-size: 11px; color: var(--aicgp-text-muted); text-transform: uppercase; letter-spacing: 1px;">Modo Oscuro</div>
+                <label class="aicgp-theme-switch" style="position: relative; display: inline-block; width: 48px; height: 26px;">
+                    <input type="checkbox" id="theme-toggle-switch" <?php checked($theme_mode, 'dark'); ?> style="opacity: 0; width: 0; height: 0;">
+                    <span class="aicgp-theme-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--aicgp-bg-tertiary); border: 1px solid var(--aicgp-border-color); transition: 0.3s; border-radius: 26px;"></span>
+                </label>
+            </div>
+            <div id="theme-label" style="font-size: 12px; color: var(--aicgp-text-secondary); margin-top: 8px; text-align: center;">
+                <?php echo $theme_mode === 'dark' ? 'Oscuro activado' : 'Claro activado'; ?>
+            </div>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <div class="aicgp-nav-section">
+            <div class="aicgp-nav-section-label">Principal</div>
+            <a href="<?php echo admin_url('admin.php?page=ai-content-generator-pro'); ?>" class="aicgp-nav-item active">
+                <span class="dashicons dashicons-dashboard"></span>
+                <span class="aicgp-nav-item-text">Dashboard</span>
             </a>
-            <a href="<?php echo admin_url('admin.php?page=aicgp-settings'); ?>" class="aicgp-btn aicgp-btn-secondary">
+            <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-nav-item">
+                <span class="dashicons dashicons-admin-generic"></span>
+                <span class="aicgp-nav-item-text">Generar</span>
+            </a>
+            <a href="<?php echo admin_url('admin.php?page=aicgp-apis'); ?>" class="aicgp-nav-item">
+                <span class="dashicons dashicons-cloud"></span>
+                <span class="aicgp-nav-item-text">APIs</span>
+                <?php if ($connected > 0): ?>
+                <span class="aicgp-status aicgp-status-online" style="margin-left: auto;"></span>
+                <?php endif; ?>
+            </a>
+            
+            <div class="aicgp-nav-section-label">Contenido</div>
+            <a href="<?php echo admin_url('admin.php?page=aicgp-blogs'); ?>" class="aicgp-nav-item">
+                <span class="dashicons dashicons-edit-large"></span>
+                <span class="aicgp-nav-item-text">Blogs</span>
+            </a>
+            <a href="<?php echo admin_url('admin.php?page=aicgp-templates'); ?>" class="aicgp-nav-item">
+                <span class="dashicons dashicons-media-document"></span>
+                <span class="aicgp-nav-item-text">Plantillas</span>
+            </a>
+            <a href="<?php echo admin_url('admin.php?page=aicgp-history'); ?>" class="aicgp-nav-item">
+                <span class="dashicons dashicons-backup"></span>
+                <span class="aicgp-nav-item-text">Historial</span>
+            </a>
+            
+            <div class="aicgp-nav-section-label">Sistema</div>
+            <a href="<?php echo admin_url('admin.php?page=aicgp-models'); ?>" class="aicgp-nav-item">
+                <span class="dashicons dashicons-analytics"></span>
+                <span class="aicgp-nav-item-text">Modelos</span>
+            </a>
+            <a href="<?php echo admin_url('admin.php?page=aicgp-settings'); ?>" class="aicgp-nav-item">
                 <span class="dashicons dashicons-admin-settings"></span>
-                Ajustes
+                <span class="aicgp-nav-item-text">Ajustes</span>
+            </a>
+            <a href="<?php echo admin_url('admin.php?page=aicgp-logs'); ?>" class="aicgp-nav-item">
+                <span class="dashicons dashicons-editor-alignleft"></span>
+                <span class="aicgp-nav-item-text">Logs</span>
+                <?php if ($log_stats['errors'] > 0): ?>
+                <span class="aicgp-badge aicgp-badge-danger" style="margin-left: auto;"><?php echo $log_stats['errors']; ?></span>
+                <?php endif; ?>
             </a>
         </div>
-    </div>
+    </nav>
 
-    <!-- KPIs Principales -->
-    <div class="aicgp-kpis">
-        <div class="aicgp-kpi-card">
-            <div class="aicgp-kpi-icon primary">
-                <span class="dashicons dashicons-chart-area"></span>
-            </div>
-            <div class="aicgp-kpi-content">
-                <div class="aicgp-kpi-label">Tokens Usados</div>
-                <div class="aicgp-kpi-value"><?php echo number_format($token_stats['total_tokens'] ?? 0); ?></div>
-            </div>
-        </div>
+    <!-- Main Content -->
+    <main class="aicgp-main-content">
         
-        <div class="aicgp-kpi-card">
-            <div class="aicgp-kpi-icon warning">
-                <span class="dashicons dashicons-money-alt"></span>
+        <!-- Header -->
+        <header class="aicgp-page-header">
+            <div>
+                <h1 class="aicgp-page-title">Dashboard</h1>
+                <p class="aicgp-page-subtitle">Resumen de tu generación de contenido con IA</p>
             </div>
-            <div class="aicgp-kpi-content">
-                <div class="aicgp-kpi-label">Costo Total</div>
-                <div class="aicgp-kpi-value">$<?php echo number_format($token_stats['total_cost'] ?? 0, 4); ?></div>
-            </div>
-        </div>
-        
-        <a href="<?php echo admin_url('admin.php?page=aicgp-apis'); ?>" style="text-decoration: none;">
-            <div class="aicgp-kpi-card">
-                <div class="aicgp-kpi-icon <?php echo $connected > 0 ? 'success' : 'danger'; ?>">
-                    <span class="dashicons dashicons-admin-links"></span>
-                </div>
-                <div class="aicgp-kpi-content">
-                    <div class="aicgp-kpi-label">APIs Conectadas</div>
-                    <div class="aicgp-kpi-value"><?php echo esc_html($connected); ?>/<?php echo count($providers); ?></div>
-                </div>
-            </div>
-        </a>
-        
-        <div class="aicgp-kpi-card">
-            <div class="aicgp-kpi-icon success">
-                <span class="dashicons dashicons-saved"></span>
-            </div>
-            <div class="aicgp-kpi-content">
-                <div class="aicgp-kpi-label">Tokens Ahorrados</div>
-                <div class="aicgp-kpi-value"><?php echo number_format($token_stats['tokens_saved'] ?? 0); ?></div>
-            </div>
-        </div>
-    </div>
+            <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-btn aicgp-btn-primary">
+                <span class="dashicons dashicons-plus"></span>
+                Nuevo Contenido
+            </a>
+        </header>
 
-    <div class="aicgp-grid-2">
-        <!-- Servicios de Generacion -->
-        <div class="aicgp-card">
-            <div class="aicgp-card-header">
-                <h2>
-                    <span class="dashicons dashicons-admin-customizer" style="color: #2271b1;"></span>
-                    Servicios de Generacion
-                </h2>
-                <span class="aicgp-badge aicgp-badge-info">6 tipos disponibles</span>
-            </div>
-            <div class="aicgp-card-body">
-                <div class="aicgp-services">
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-blogs'); ?>" class="aicgp-service-item">
-                        <div class="aicgp-service-icon" style="background: #e7f4ff; color: #2271b1;">
-                            <span class="dashicons dashicons-edit-large"></span>
-                        </div>
-                        <div class="aicgp-service-info">
-                            <h3>Blog / Articulos</h3>
-                            <p>Contenido SEO optimizado</p>
-                        </div>
-                    </a>
-                    
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-service-item">
-                        <div class="aicgp-service-icon" style="background: #f0e6fa; color: #9353d3;">
-                            <span class="dashicons dashicons-format-image"></span>
-                        </div>
-                        <div class="aicgp-service-info">
-                            <h3>Imagenes IA</h3>
-                            <p>DALL-E, Midjourney</p>
-                        </div>
-                    </a>
-                    
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-service-item">
-                        <div class="aicgp-service-icon" style="background: #edfaef; color: #00a32a;">
-                            <span class="dashicons dashicons-layout"></span>
-                        </div>
-                        <div class="aicgp-service-info">
-                            <h3>Secciones Web</h3>
-                            <p>CTA, Hero, Features</p>
-                        </div>
-                    </a>
-                    
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-service-item">
-                        <div class="aicgp-service-icon" style="background: #fcf9e8; color: #dba617;">
-                            <span class="dashicons dashicons-share"></span>
-                        </div>
-                        <div class="aicgp-service-info">
-                            <h3>Redes Sociales</h3>
-                            <p>Posts optimizados</p>
-                        </div>
-                    </a>
-                    
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-service-item">
-                        <div class="aicgp-service-icon" style="background: #fcf0f1; color: #d63638;">
-                            <span class="dashicons dashicons-email-alt"></span>
-                        </div>
-                        <div class="aicgp-service-info">
-                            <h3>Email Marketing</h3>
-                            <p>Newsletters, promos</p>
-                        </div>
-                    </a>
-                    
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-service-item">
-                        <div class="aicgp-service-icon" style="background: #f0f0f1; color: #50575e;">
-                            <span class="dashicons dashicons-editor-code"></span>
-                        </div>
-                        <div class="aicgp-service-info">
-                            <h3>Meta Tags</h3>
-                            <p>SEO tecnico</p>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Panel Lateral -->
-        <div>
-            <!-- Estado de APIs -->
-            <?php if (empty($providers)) : ?>
-            <div class="aicgp-card">
-                <div class="aicgp-card-body" style="text-align: center; padding: 40px;">
-                    <div style="font-size: 48px; margin-bottom: 15px;">
-                        <span class="dashicons dashicons-cloud" style="font-size: 48px; width: 48px; height: 48px; color: #787c82;"></span>
+        <!-- KPI Cards -->
+        <div class="aicgp-kpi-grid">
+            <!-- Tokens -->
+            <div class="aicgp-kpi-card blue">
+                <div class="aicgp-kpi-header">
+                    <div class="aicgp-kpi-icon">
+                        <span class="dashicons dashicons-chart-area"></span>
                     </div>
-                    <h3 style="font-size: 16px; margin: 0 0 8px 0;">Sin APIs configuradas</h3>
-                    <p style="color: #787c82; margin: 0 0 20px 0;">Agrega tus API keys para comenzar</p>
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-apis'); ?>" class="aicgp-btn aicgp-btn-primary">
-                        <span class="dashicons dashicons-plus-alt2"></span>
-                        Agregar API Key
-                    </a>
+                    <span class="aicgp-kpi-label">Tokens</span>
+                </div>
+                <div class="aicgp-kpi-value"><?php echo number_format($token_stats['total_tokens'] ?? 0); ?></div>
+                <div class="aicgp-kpi-footer <?php echo $token_change['percentage'] >= 0 ? 'positive' : 'negative'; ?>">
+                    <?php 
+                    $percent_display = $token_change['percentage'] >= 0 ? '+' . $token_change['percentage'] : $token_change['percentage'];
+                    echo $percent_display;
+                    ?>% vs mes anterior
                 </div>
             </div>
-            <?php else : ?>
+
+            <!-- Cost -->
+            <div class="aicgp-kpi-card yellow">
+                <div class="aicgp-kpi-header">
+                    <div class="aicgp-kpi-icon">
+                        <span class="dashicons dashicons-money-alt"></span>
+                    </div>
+                    <span class="aicgp-kpi-label">Costo</span>
+                </div>
+                <div class="aicgp-kpi-value">$<?php echo number_format($token_stats['total_cost'] ?? 0, 4); ?></div>
+                <div class="aicgp-kpi-footer">Total gastado</div>
+            </div>
+
+            <!-- APIs -->
+            <div class="aicgp-kpi-card <?php echo $connected > 0 ? 'green' : 'pink'; ?>">
+                <div class="aicgp-kpi-header">
+                    <div class="aicgp-kpi-icon">
+                        <span class="dashicons dashicons-admin-links"></span>
+                    </div>
+                    <span class="aicgp-kpi-label">APIs</span>
+                </div>
+                <div class="aicgp-kpi-value"><?php echo esc_html($connected); ?>/<?php echo $total_providers; ?></div>
+                <div class="aicgp-kpi-footer <?php echo $connected > 0 ? 'positive' : ''; ?>">
+                    <?php echo $connected > 0 ? 'Conectado' : 'Sin configurar'; ?>
+                </div>
+            </div>
+
+            <!-- Saved -->
+            <div class="aicgp-kpi-card purple">
+                <div class="aicgp-kpi-header">
+                    <div class="aicgp-kpi-icon">
+                        <span class="dashicons dashicons-saved"></span>
+                    </div>
+                    <span class="aicgp-kpi-label">Ahorrado</span>
+                </div>
+                <div class="aicgp-kpi-value"><?php echo number_format($token_stats['tokens_saved'] ?? 0); ?></div>
+                <div class="aicgp-kpi-footer">Tokens optimizados</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="aicgp-main-grid">
+            
+            <!-- Quick Generate Widget -->
             <div class="aicgp-card">
                 <div class="aicgp-card-header">
-                    <h2>
-                        <span class="dashicons dashicons-cloud" style="color: #2271b1;"></span>
-                        Proveedores de IA
-                    </h2>
+                    <h3>
+                        <span class="dashicons dashicons-admin-generic"></span>
+                        Generación Rápida
+                    </h3>
                 </div>
                 <div class="aicgp-card-body">
-                    <div class="aicgp-provider-list">
-                        <?php foreach (array_slice($providers, 0, 4) as $p) : ?>
-                        <div class="aicgp-provider-item" style="padding: 12px;">
-                            <div class="aicgp-provider-info">
-                                <div class="aicgp-provider-icon">
-                                    <span class="dashicons dashicons-cloud"></span>
-                                </div>
-                                <div>
-                                    <div class="aicgp-provider-name"><?php echo esc_html($p['name']); ?></div>
-                                    <div class="aicgp-provider-meta">
-                                        <span class="aicgp-status aicgp-status-<?php echo !empty($p['connected']) ? 'online' : 'offline'; ?>"></span>
-                                        <?php echo !empty($p['connected']) ? 'Conectado' : 'Desconectado'; ?>
-                                    </div>
-                                </div>
+                    <div class="aicgp-quick-generate-grid">
+                        <a href="<?php echo admin_url('admin.php?page=aicgp-blogs'); ?>" class="aicgp-quick-generate-item blog">
+                            <div class="aicgp-quick-generate-icon">
+                                <span class="dashicons dashicons-edit-large"></span>
                             </div>
+                            <span class="aicgp-quick-generate-label">Blog</span>
+                        </a>
+                        <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-quick-generate-item image">
+                            <div class="aicgp-quick-generate-icon">
+                                <span class="dashicons dashicons-format-image"></span>
+                            </div>
+                            <span class="aicgp-quick-generate-label">Imagen</span>
+                        </a>
+                        <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-quick-generate-item web">
+                            <div class="aicgp-quick-generate-icon">
+                                <span class="dashicons dashicons-layout"></span>
+                            </div>
+                            <span class="aicgp-quick-generate-label">Web</span>
+                        </a>
+                        <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-quick-generate-item social">
+                            <div class="aicgp-quick-generate-icon">
+                                <span class="dashicons dashicons-share"></span>
+                            </div>
+                            <span class="aicgp-quick-generate-label">Social</span>
+                        </a>
+                        <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-quick-generate-item email">
+                            <div class="aicgp-quick-generate-icon">
+                                <span class="dashicons dashicons-email-alt"></span>
+                            </div>
+                            <span class="aicgp-quick-generate-label">Email</span>
+                        </a>
+                        <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-quick-generate-item meta">
+                            <div class="aicgp-quick-generate-icon">
+                                <span class="dashicons dashicons-editor-code"></span>
+                            </div>
+                            <span class="aicgp-quick-generate-label">Meta</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Widgets -->
+            <div class="aicgp-widgets">
+                
+                <!-- API Status Widget -->
+                <?php if (empty($providers)) : ?>
+                <div class="aicgp-api-status-empty">
+                    <div class="aicgp-api-status-empty-icon">
+                        <span class="dashicons dashicons-cloud"></span>
+                    </div>
+                    <h4>Sin APIs</h4>
+                    <p>Configura tus API keys</p>
+                    <a href="<?php echo admin_url('admin.php?page=aicgp-apis'); ?>" class="aicgp-btn aicgp-btn-primary">
+                        <span class="dashicons dashicons-plus"></span>
+                        Agregar
+                    </a>
+                </div>
+                <?php else : ?>
+                <div class="aicgp-widget">
+                    <div class="aicgp-widget-header">
+                        <h4>Proveedores</h4>
+                        <span class="aicgp-badge <?php echo $connected > 0 ? 'success' : 'warning'; ?>"><?php echo $connected; ?>/<?php echo $total_providers; ?></span>
+                    </div>
+                    <div class="aicgp-widget-body">
+                        <?php foreach (array_slice($providers, 0, 3) as $p) : ?>
+                        <div class="aicgp-provider-item">
+                            <div class="aicgp-provider-icon">
+                                <span class="dashicons dashicons-cloud"></span>
+                            </div>
+                            <div class="aicgp-provider-info">
+                                <div class="aicgp-provider-name"><?php echo ucfirst($p['name']); ?></div>
+                                <div class="aicgp-provider-model"><?php echo !empty($p['model']) ? $p['model'] : 'Sin modelo'; ?></div>
+                            </div>
+                            <div class="aicgp-provider-status aicgp-status aicgp-status-<?php echo !empty($p['connected']) ? 'online' : 'offline'; ?>"></div>
                         </div>
                         <?php endforeach; ?>
-                    </div>
-                    <?php if (count($providers) > 4) : ?>
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-apis'); ?>" class="aicgp-btn aicgp-btn-secondary" style="width: 100%; justify-content: center; margin-top: 10px;">
-                        Ver todos (<?php echo count($providers); ?>)
-                    </a>
-                    <?php endif; ?>
-                </div>
-            </div>
-            <?php endif; ?>
-
-            <!-- Acceso Rapido -->
-            <div class="aicgp-card" style="margin-top: 20px;">
-                <div class="aicgp-card-header">
-                    <h2>
-                        <span class="dashicons dashicons-clock" style="color: #dba617;"></span>
-                        Acceso Rapido
-                    </h2>
-                </div>
-                <div class="aicgp-card-body" style="padding: 10px;">
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-models'); ?>" class="aicgp-menu-item">
-                        <span class="dashicons dashicons-dashboard"></span>
-                        <span>Configurar Modelos</span>
-                    </a>
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-templates'); ?>" class="aicgp-menu-item">
-                        <span class="dashicons dashicons-media-document"></span>
-                        <span>Mis Plantillas</span>
-                    </a>
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-system'); ?>" class="aicgp-menu-item">
-                        <span class="dashicons dashicons-admin-tools"></span>
-                        <span>Diagnostico Sistema</span>
-                    </a>
-                    <a href="<?php echo admin_url('admin.php?page=aicgp-logs'); ?>" class="aicgp-menu-item">
-                        <span class="dashicons dashicons-editor-alignleft"></span>
-                        <span>Ver Logs</span>
-                        <?php if ($log_stats['errors'] > 0 || $log_stats['critical'] > 0) : ?>
-                        <span class="aicgp-badge aicgp-badge-danger" style="margin-left: auto;"><?php echo esc_html($log_stats['errors'] + $log_stats['critical']); ?></span>
+                        <?php if ($total_providers > 3) : ?>
+                        <a href="<?php echo admin_url('admin.php?page=aicgp-apis'); ?>" style="display: block; text-align: center; padding: 10px; color: var(--aicgp-neon-blue); font-size: 13px; text-decoration: none;">Ver todos (<?php echo $total_providers; ?>)</a>
                         <?php endif; ?>
-                    </a>
+                    </div>
                 </div>
-            </div>
-        </div>
-    </div>
+                <?php endif; ?>
 
-    <!-- Menu Completo -->
-    <div class="aicgp-card" style="margin-top: 20px;">
-        <div class="aicgp-card-header">
-            <h2>
-                <span class="dashicons dashicons-menu" style="color: #2271b1;"></span>
-                Menu Completo
-            </h2>
-        </div>
-        <div class="aicgp-card-body">
-            <div class="aicgp-menu-grid">
-                <a href="<?php echo admin_url('admin.php?page=ai-content-generator-pro'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-dashboard" style="color: #2271b1;"></span>
-                    <span>Dashboard</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-apis'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-cloud" style="color: #9353d3;"></span>
-                    <span>APIs Externas</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-models'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-analytics" style="color: #00a32a;"></span>
-                    <span>Modelos LLM</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-content'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-admin-customizer" style="color: #dba617;"></span>
-                    <span>Contenido</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-blogs'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-edit-large" style="color: #d63638;"></span>
-                    <span>Blogs</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-templates'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-media-document" style="color: #2271b1;"></span>
-                    <span>Plantillas</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-history'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-backup" style="color: #9353d3;"></span>
-                    <span>Historial</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-system'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-admin-tools" style="color: #50575e;"></span>
-                    <span>Sistema</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-settings'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-admin-settings" style="color: #00a32a;"></span>
-                    <span>Configuracion</span>
-                </a>
-                <a href="<?php echo admin_url('admin.php?page=aicgp-logs'); ?>" class="aicgp-menu-item">
-                    <span class="dashicons dashicons-editor-alignleft" style="color: #d63638;"></span>
-                    <span>Logs</span>
-                </a>
+                <!-- System Status Widget -->
+                <div class="aicgp-widget">
+                    <div class="aicgp-widget-header">
+                        <h4>Sistema</h4>
+                    </div>
+                    <div class="aicgp-widget-body">
+                        <div class="aicgp-system-stat">
+                            <span class="aicgp-system-stat-label">Versión</span>
+                            <span class="aicgp-system-stat-value"><?php echo AICGP_VERSION; ?></span>
+                        </div>
+                        <div class="aicgp-system-stat">
+                            <span class="aicgp-system-stat-label">Solicitudes</span>
+                            <span class="aicgp-system-stat-value"><?php echo number_format($token_stats['total_requests'] ?? 0); ?></span>
+                        </div>
+                        <div class="aicgp-system-stat">
+                            <span class="aicgp-system-stat-label">Logs</span>
+                            <span class="aicgp-system-stat-value <?php echo $log_stats['errors'] > 0 ? 'error' : 'success'; ?>">
+                                <?php echo $log_stats['errors']; ?> errores
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
-    </div>
+    </main>
 </div>
+
+<!-- Theme Switcher Script -->
+<script>
+jQuery(document).ready(function($) {
+    // Toggle switch handler
+    $('#theme-toggle-switch').on('change', function() {
+        var theme = $(this).is(':checked') ? 'dark' : 'light';
+        $.ajax({
+            url: aicgp_ajax.ajax_url,
+            type: 'POST',
+            data: {
+                action: 'aicgp_switch_theme',
+                nonce: aicgp_ajax.nonce,
+                theme: theme
+            },
+            success: function(response) {
+                if (response.success) {
+                    $('#theme-label').text(theme === 'dark' ? 'Oscuro activado' : 'Claro activado');
+                    location.reload();
+                }
+            }
+        });
+    });
+    
+    // Legacy button handler (for other pages)
+    $('.aicgp-theme-btn').on('click', function() {
+        var theme = $(this).data('theme');
+        $.ajax({
+            url: aicgp_ajax.ajax_url,
+            type: 'POST',
+            data: {
+                action: 'aicgp_switch_theme',
+                nonce: aicgp_ajax.nonce,
+                theme: theme
+            },
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                }
+            }
+        });
+    });
+});
+</script>

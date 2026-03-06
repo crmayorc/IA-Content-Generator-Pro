@@ -61,7 +61,7 @@ $optimal_config = $token_optimizer->get_optimal_config('blog_post');
 
 // Resultado:
 [
-    'max_tokens' => 4000,
+    'max_tokens' => 8000,
     'temperature' => 0.8,
     'top_p' => 0.9,
     'frequency_penalty' => 0.3,

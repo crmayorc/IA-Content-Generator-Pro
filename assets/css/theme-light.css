@@ -1,0 +1,265 @@
+/**
+ * AI Content Generator Pro - Light Theme Override
+ * @package AIContentGeneratorPro
+ * 
+ * Light theme overrides for the dark neon theme
+ */
+
+/* Light Theme Variables Override */
+body.aicgp-theme-light {
+    --aicgp-bg-primary: #F9FAFB;
+    --aicgp-bg-secondary: #FFFFFF;
+    --aicgp-bg-tertiary: #F3F4F6;
+    --aicgp-bg-card: #FFFFFF;
+    --aicgp-bg-hover: #E5E7EB;
+    
+    --aicgp-text-primary: #111827;
+    --aicgp-text-secondary: #4B5563;
+    --aicgp-text-muted: #9CA3AF;
+    
+    --aicgp-border-color: #E5E7EB;
+    --aicgp-border-light: #D1D5DB;
+    
+    --aicgp-neon-blue: #006FEE;
+    --aicgp-neon-purple: #7C3AED;
+    --aicgp-neon-pink: #DB2777;
+    --aicgp-neon-green: #10B981;
+    --aicgp-neon-yellow: #F59E0B;
+}
+
+/* Wrapper - Light Theme */
+body.aicgp-theme-light .aicgp-wrap {
+    background: var(--aicgp-bg-primary);
+    background-image: none;
+}
+
+/* Cards - Light Theme */
+body.aicgp-theme-light .aicgp-card,
+body.aicgp-theme-light .aicgp-kpi-card,
+body.aicgp-theme-light .aicgp-result-card,
+body.aicgp-theme-light .aicgp-modal,
+body.aicgp-theme-light .aicgp-toast {
+    background: var(--aicgp-bg-card);
+    border-color: var(--aicgp-border-color);
+    color: var(--aicgp-text-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Text - Light Theme */
+body.aicgp-theme-light .aicgp-card-title,
+body.aicgp-theme-light .aicgp-kpi-value,
+body.aicgp-theme-light h1,
+body.aicgp-theme-light h2,
+body.aicgp-theme-light h3,
+body.aicgp-theme-light .aicgp-stat-value {
+    color: var(--aicgp-text-primary);
+}
+
+body.aicgp-theme-light .aicgp-card-description,
+body.aicgp-theme-light .aicgp-text-muted,
+body.aicgp-theme-light p {
+    color: var(--aicgp-text-secondary);
+}
+
+/* Form Elements - Light Theme */
+body.aicgp-theme-light .aicgp-input,
+body.aicgp-theme-light .aicgp-textarea,
+body.aicgp-theme-light .aicgp-select {
+    background: var(--aicgp-bg-secondary);
+    border-color: var(--aicgp-border-color);
+    color: var(--aicgp-text-primary);
+}
+
+body.aicgp-theme-light .aicgp-input:focus,
+body.aicgp-theme-light .aicgp-textarea:focus {
+    border-color: var(--aicgp-neon-blue);
+    box-shadow: 0 0 0 3px rgba(0, 111, 238, 0.1);
+}
+
+/* Buttons - Light Theme */
+body.aicgp-theme-light .aicgp-btn-primary {
+    background: var(--aicgp-neon-blue);
+    color: #FFFFFF;
+    box-shadow: 0 2px 4px rgba(0, 111, 238, 0.2);
+}
+
+body.aicgp-theme-light .aicgp-btn-primary:hover {
+    background: #0056CC;
+    box-shadow: 0 4px 8px rgba(0, 111, 238, 0.3);
+}
+
+/* Tables - Light Theme */
+body.aicgp-theme-light .aicgp-table th {
+    background: var(--aicgp-bg-tertiary);
+    color: var(--aicgp-text-primary);
+}
+
+body.aicgp-theme-light .aicgp-table td {
+    background: var(--aicgp-bg-card);
+    color: var(--aicgp-text-secondary);
+    border-color: var(--aicgp-border-color);
+}
+
+body.aicgp-theme-light .aicgp-table tr:hover td {
+    background: var(--aicgp-bg-hover);
+}
+
+/* Tabs - Light Theme */
+body.aicgp-theme-light .aicgp-tabs {
+    background: var(--aicgp-bg-tertiary);
+}
+
+body.aicgp-theme-light .aicgp-tab {
+    color: var(--aicgp-text-secondary);
+}
+
+body.aicgp-theme-light .aicgp-tab:hover {
+    color: var(--aicgp-neon-blue);
+    background: rgba(0, 111, 238, 0.05);
+}
+
+body.aicgp-theme-light .aicgp-tab.active {
+    color: var(--aicgp-neon-blue);
+    background: var(--aicgp-bg-card);
+}
+
+/* Progress Bar - Light Theme */
+body.aicgp-theme-light .aicgp-progress {
+    background: var(--aicgp-bg-tertiary);
+}
+
+body.aicgp-theme-light .aicgp-progress-bar {
+    background: linear-gradient(90deg, var(--aicgp-neon-blue), var(--aicgp-neon-purple));
+}
+
+/* Modal Overlay - Light Theme */
+body.aicgp-theme-light .aicgp-modal-overlay {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+body.aicgp-theme-light .aicgp-modal {
+    background: var(--aicgp-bg-card);
+}
+
+/* Toast Notifications - Light Theme */
+body.aicgp-theme-light .aicgp-toast-container {
+    background: var(--aicgp-bg-card);
+}
+
+body.aicgp-theme-light .aicgp-toast {
+    background: var(--aicgp-bg-card);
+    border-color: var(--aicgp-border-color);
+    color: var(--aicgp-text-primary);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Loading Overlay - Light Theme */
+body.aicgp-theme-light .aicgp-loading-overlay {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+body.aicgp-theme-light .aicgp-loading-content {
+    background: var(--aicgp-bg-card);
+    border-color: var(--aicgp-border-color);
+}
+
+/* Scrollbar - Light Theme */
+body.aicgp-theme-light ::-webkit-scrollbar-track {
+    background: var(--aicgp-bg-tertiary);
+}
+
+body.aicgp-theme-light ::-webkit-scrollbar-thumb {
+    background: var(--aicgp-border-light);
+}
+
+body.aicgp-theme-light ::-webkit-scrollbar-thumb:hover {
+    background: var(--aicgp-neon-blue);
+}
+
+/* Badges - Adjusted for light backgrounds */
+body.aicgp-theme-light .aicgp-badge-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+body.aicgp-theme-light .aicgp-badge-warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: #D97706;
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+body.aicgp-theme-light .aicgp-badge-danger {
+    background: rgba(219, 39, 119, 0.1);
+    color: #BE185D;
+    border-color: rgba(219, 39, 119, 0.3);
+}
+
+body.aicgp-theme-light .aicgp-badge-info {
+    background: rgba(0, 111, 238, 0.1);
+    color: #2563EB;
+    border-color: rgba(0, 111, 238, 0.3);
+}
+
+/* Admin page background */
+body.aicgp-theme-light .aicgp-admin-page {
+    background: var(--aicgp-bg-primary);
+}
+
+/* WordPress Notice Override - Fixed for Light Theme */
+body.aicgp-theme-light .aicgp-admin-page .notice {
+    background: var(--aicgp-bg-card);
+    border-color: var(--aicgp-border-color);
+    color: var(--aicgp-text-primary);
+}
+
+body.aicgp-theme-light .aicgp-admin-page .notice h2,
+body.aicgp-theme-light .aicgp-admin-page .notice h3 {
+    color: var(--aicgp-text-primary);
+}
+
+/* Theme Toggle Button Styles */
+.aicgp-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--aicgp-bg-tertiary);
+    border: 1px solid var(--aicgp-border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    color: var(--aicgp-text-secondary);
+}
+
+.aicgp-theme-toggle:hover {
+    background: var(--aicgp-bg-hover);
+    border-color: var(--aicgp-neon-blue);
+    color: var(--aicgp-neon-blue);
+}
+
+.aicgp-theme-toggle .dashicons {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+/* Active theme indicator */
+.aicgp-theme-toggle[data-theme="light"] {
+    background: rgba(0, 111, 238, 0.1);
+    border-color: var(--aicgp-neon-blue);
+    color: var(--aicgp-neon-blue);
+}
+
+.aicgp-theme-toggle[data-theme="dark"] {
+    background: rgba(168, 85, 247, 0.1);
+    border-color: var(--aicgp-neon-purple);
+    color: var(--aicgp-neon-purple);
+}
+
+.aicgp-theme-toggle[data-theme="system"] {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: var(--aicgp-neon-green);
+    color: var(--aicgp-neon-green);
+}

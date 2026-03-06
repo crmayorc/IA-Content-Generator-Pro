@@ -3,7 +3,7 @@
  * Plugin Name: AI Content Generator Pro
  * Plugin URI: https://heroui.io/ai-content-generator
  * Description: Sistema completo de generación de contenido con IA, optimización de tokens, componentes HeroUI y análisis SEO integrado.
- * Version: 1.2.2
+ * Version: 1.3.0
  * Author: Cristian Mayor
  * Author URI: https://cristianmayor.com
  * License: GPL-2.0+
@@ -14,7 +14,7 @@
  * Requires PHP: 8.0
  * 
  * @package AIContentGeneratorPro
- * @version 1.2.2
+ * @version 1.3.0
  */
 
 // Prevent direct access
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin Constants
-define('AICGP_VERSION', '1.2.2');
+define('AICGP_VERSION', '1.3.0');
 define('AICGP_DIR', plugin_dir_path(__FILE__));
 define('AICGP_URL', plugin_dir_url(__FILE__));
 define('AICGP_BASENAME', plugin_basename(__FILE__));
@@ -159,6 +159,7 @@ function aicgp_activate(): void {
         'token_optimization' => true,
         'cache_enabled' => true,
         'debug_mode' => false,
+        'theme_mode' => 'dark', // New: light, dark, or system
     ));
     add_option('aicgp_token_stats', array(
         'total_tokens' => 0,
@@ -202,9 +203,49 @@ function aicgp_plugin_action_links(array $links): array {
 add_filter('plugin_action_links_' . AICGP_BASENAME, 'aicgp_plugin_action_links');
 
 /**
- * Admin menu icon styles
+ * Get current theme mode
+ */
+function aicgp_get_theme_mode(): string {
+    $settings = get_option('aicgp_settings', array());
+    return $settings['theme_mode'] ?? 'dark';
+}
+
+/**
+ * Get effective theme (resolves 'system' to actual value)
+ */
+function aicgp_get_effective_theme(): string {
+    $mode = aicgp_get_theme_mode();
+    
+    if ($mode === 'system') {
+        $scheme = isset($_COOKIE['prefers-color-scheme']) ? sanitize_text_field(wp_unslash($_COOKIE['prefers-color-scheme'])) : 'dark';
+        return in_array($scheme, ['light', 'dark'], true) ? $scheme : 'dark';
+    }
+    
+    return $mode;
+}
+
+/**
+ * Admin menu icon styles - Theme aware
  */
 function aicgp_admin_icon_styles(): void {
+    $theme = aicgp_get_effective_theme();
+    $is_dark = $theme === 'dark';
+    
+    // Theme colors
+    if ($is_dark) {
+        $bg_color = '#111827';
+        $text_color = '#B8C5D6';
+        $accent_color = '#00D4FF';
+        $accent_rgba = 'rgba(0, 212, 255, 0.1)';
+        $accent_bg = 'rgba(0, 212, 255, 0.15)';
+    } else {
+        $bg_color = '#F9FAFB';
+        $text_color = '#374151';
+        $accent_color = '#006FEE';
+        $accent_rgba = 'rgba(0, 111, 238, 0.1)';
+        $accent_bg = 'rgba(0, 111, 238, 0.1)';
+    }
+    
     echo '<style id="aicgp-admin-styles">
         /* Menu principal icon */
         #toplevel_page_ai-content-generator-pro .wp-menu-image {
@@ -218,82 +259,179 @@ function aicgp_admin_icon_styles(): void {
             font-size: 18px !important;
         }
         
-        /* Menu lateral estilos */
+        /* Menu lateral estilos - Theme: ' . esc_attr($theme) . ' */
         #toplevel_page_ai-content-generator-pro .wp-submenu {
-            border-top: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+            background: ' . esc_attr($bg_color) . ';
         }
         
         #toplevel_page_ai-content-generator-pro .wp-submenu li a {
             padding: 8px 12px;
-            transition: all 0.15s ease;
+            transition: all 0.2s ease;
+            color: ' . esc_attr($text_color) . ';
         }
         
         #toplevel_page_ai-content-generator-pro .wp-submenu li a:hover {
-            background: rgba(255,255,255,0.05);
+            background: ' . esc_attr($accent_rgba) . ';
             padding-left: 16px;
+            color: ' . esc_attr($accent_color) . ';
         }
         
         #toplevel_page_ai-content-generator-pro .wp-submenu li.current a {
             font-weight: 500;
-            background: rgba(0,0,0,0.1);
+            background: ' . esc_attr($accent_bg) . ';
+            color: ' . esc_attr($accent_color) . ';
         }
         
-        /* Badges */
+        /* Badges - Theme aware */
         .aicgp-badge {
             display: inline-flex;
             align-items: center;
             gap: 4px;
             padding: 3px 8px;
-            border-radius: 3px;
+            border-radius: 8px;
             font-size: 11px;
-            font-weight: 500;
+            font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        .aicgp-badge-success { background: #edfaef; color: #00a32a; border: 1px solid #68de7c; }
-        .aicgp-badge-warning { background: #fcf9e8; color: #9a6700; border: 1px solid #f0b849; }
-        .aicgp-badge-danger { background: #fcf0f1; color: #d63638; border: 1px solid #d86d77; }
-        .aicgp-badge-info { background: #e7f4ff; color: #2271b1; border: 1px solid #72aee6; }
-        .aicgp-badge-secondary { background: #f0f0f1; color: #50575e; border: 1px solid #dcdcde; }
+        .aicgp-badge-success { 
+            background: rgba(0, 255, 136, 0.15); 
+            color: #00FF88; 
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+        .aicgp-badge-warning { 
+            background: rgba(255, 214, 0, 0.15); 
+            color: #FFD600; 
+            border: 1px solid rgba(255, 214, 0, 0.3);
+        }
+        .aicgp-badge-danger { 
+            background: rgba(255, 0, 110, 0.15); 
+            color: #FF006E; 
+            border: 1px solid rgba(255, 0, 110, 0.3);
+        }
+        .aicgp-badge-info { 
+            background: rgba(0, 212, 255, 0.15); 
+            color: #00D4FF; 
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        .aicgp-badge-secondary { 
+            background: rgba(107, 122, 144, 0.15); 
+            color: #6B7A90; 
+            border: 1px solid rgba(107, 122, 144, 0.3);
+        }
         
-        /* Status indicators */
+        /* Status indicators - Neon LED Style */
         .aicgp-status {
             display: inline-block;
-            width: 8px;
-            height: 8px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
-            margin-right: 5px;
+            margin-right: 6px;
+            position: relative;
         }
-        .aicgp-status-online { background: #00a32a; }
-        .aicgp-status-offline { background: #d63638; }
-        .aicgp-status-warning { background: #dba617; }
+        .aicgp-status::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+        .aicgp-status-online { 
+            background: #00FF88; 
+            box-shadow: 0 0 10px #00FF88, 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+        .aicgp-status-offline { 
+            background: #FF006E; 
+            box-shadow: 0 0 10px #FF006E, 0 0 20px rgba(255, 0, 110, 0.3);
+        }
+        .aicgp-status-warning { 
+            background: #FFD600; 
+            box-shadow: 0 0 10px #FFD600, 0 0 20px rgba(255, 214, 0, 0.3);
+        }
     </style>';
 }
 add_action('admin_head', 'aicgp_admin_icon_styles');
 
 /**
- * Enqueue admin scripts and styles
+ * Enqueue admin scripts and styles - Theme aware
  */
 function aicgp_enqueue_admin_assets(string $hook): void {
     if (strpos($hook, 'ai-content-generator-pro') === false && strpos($hook, 'aicgp') === false) {
         return;
     }
     
-    // WordPress native admin styles
+    $theme = aicgp_get_effective_theme();
+    
+    // Main admin styles based on theme
     wp_enqueue_style('aicgp-admin-styles', AICGP_URL . 'assets/css/admin-styles.css', array(), AICGP_VERSION);
+    
+    // Complementary admin styles
+    wp_enqueue_style('aicgp-admin', AICGP_URL . 'assets/css/admin.css', array('aicgp-admin-styles'), AICGP_VERSION);
+    
+    // HeroUI Components (already loaded but we can enhance with theme)
+    wp_enqueue_style('aicgp-heroui', AICGP_URL . 'assets/css/heroui-components.css', array('aicgp-admin-styles'), AICGP_VERSION);
+    
+    // Theme-specific overrides
+    if ($theme === 'light') {
+        wp_enqueue_style('aicgp-theme-light', AICGP_URL . 'assets/css/theme-light.css', array('aicgp-admin-styles'), AICGP_VERSION);
+    }
+    
+    // Dashboard styles
+    wp_enqueue_style('aicgp-dashboard', AICGP_URL . 'assets/css/dashboard.css', array('aicgp-admin-styles'), AICGP_VERSION);
     
     wp_enqueue_script('aicgp-admin', AICGP_URL . 'assets/js/admin.js', array('jquery'), AICGP_VERSION, true);
     
+    // Pass theme to JavaScript
     wp_localize_script('aicgp-admin', 'aicgp_ajax', array(
         'ajax_url' => admin_url('admin-ajax.php'),
         'nonce' => wp_create_nonce('aicgp_ajax_nonce'),
         'version' => AICGP_VERSION,
+        'theme' => $theme,
         'providers' => get_option('aicgp_providers', array()),
         'settings' => get_option('aicgp_settings', array()),
         'token_stats' => get_option('aicgp_token_stats', array()),
     ));
+    
+    // Add theme class to body
+    add_filter('admin_body_class', function($classes) use ($theme) {
+        return $classes . ' aicgp-theme-' . $theme;
+    });
 }
 add_action('admin_enqueue_scripts', 'aicgp_enqueue_admin_assets');
+
+/**
+ * AJAX handler for theme switching
+ */
+function aicgp_switch_theme(): void {
+    check_ajax_referer('aicgp_ajax_nonce', 'nonce');
+    
+    // Verify user capability
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(array('message' => 'Unauthorized'));
+    }
+    
+    $theme = isset($_POST['theme']) ? sanitize_text_field($_POST['theme']) : 'dark';
+    
+    if (!in_array($theme, ['light', 'dark'], true)) {
+        wp_send_json_error(array('message' => 'Invalid theme'));
+    }
+    
+    $settings = get_option('aicgp_settings', array());
+    $settings['theme_mode'] = $theme;
+    update_option('aicgp_settings', $settings);
+    
+    wp_send_json_success(array(
+        'theme' => $theme,
+        'effective_theme' => aicgp_get_effective_theme()
+    ));
+}
+add_action('wp_ajax_aicgp_switch_theme', 'aicgp_switch_theme');
 
 /**
  * Daily cleanup task
@@ -310,6 +448,48 @@ function aicgp_get_version(): string {
     return AICGP_VERSION;
 }
 
+/**
+ * Get token usage percentage change vs previous month
+ * @return array ['percentage' => float, 'current' => int, 'previous' => int]
+ */
+function aicgp_get_token_percentage_change(): array {
+    global $wpdb;
+    
+    $table_tokens = $wpdb->prefix . 'aicgp_token_logs';
+    
+    // Get current month start
+    $current_month_start = date('Y-m-01 00:00:00');
+    $previous_month_start = date('Y-m-01 00:00:00', strtotime('-1 month'));
+    $previous_month_end = date('Y-m-t 23:59:59', strtotime('-1 month'));
+    
+    // Get current month tokens
+    $current_tokens = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COALESCE(SUM(total_tokens), 0) FROM $table_tokens WHERE created_at >= %s",
+        $current_month_start
+    ));
+    
+    // Get previous month tokens
+    $previous_tokens = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COALESCE(SUM(total_tokens), 0) FROM $table_tokens WHERE created_at >= %s AND created_at <= %s",
+        $previous_month_start,
+        $previous_month_end
+    ));
+    
+    // Calculate percentage change
+    $percentage = 0;
+    if ($previous_tokens > 0) {
+        $percentage = round((($current_tokens - $previous_tokens) / $previous_tokens) * 100, 1);
+    } elseif ($current_tokens > 0) {
+        $percentage = 100; // First month with data
+    }
+    
+    return array(
+        'percentage' => $percentage,
+        'current' => $current_tokens,
+        'previous' => $previous_tokens
+    );
+}
+
 function aicgp_get_providers(): array {
     return get_option('aicgp_providers', array());
 }
@@ -324,4 +504,120 @@ function aicgp_get_token_optimizer(): AICGP_Token_Optimizer {
 
 function aicgp_get_logger(): AICGP_System_Logger {
     return AICGP_System_Logger::get_instance();
+}
+
+/**
+ * Generate common sidebar navigation
+ */
+function aicgp_render_sidebar(string $current_page = ''): void {
+    $theme_mode = aicgp_get_theme_mode();
+    $providers = get_option('aicgp_providers', array());
+    $log_stats = AICGP_System_Logger::get_instance()->get_stats();
+    
+    $connected = 0;
+    foreach ($providers as $p) {
+        if (!empty($p['connected'])) $connected++;
+    }
+    
+    $nav_items = array(
+        'ai-content-generator-pro' => array('icon' => 'dashboard', 'label' => 'Dashboard', 'url' => 'ai-content-generator-pro'),
+        'aicgp-content' => array('icon' => 'admin-generic', 'label' => 'Generar', 'url' => 'aicgp-content'),
+        'aicgp-apis' => array('icon' => 'cloud', 'label' => 'APIs', 'url' => 'aicgp-apis'),
+        'aicgp-blogs' => array('icon' => 'edit-large', 'label' => 'Blogs', 'url' => 'aicgp-blogs'),
+        'aicgp-templates' => array('icon' => 'media-document', 'label' => 'Plantillas', 'url' => 'aicgp-templates'),
+        'aicgp-history' => array('icon' => 'backup', 'label' => 'Historial', 'url' => 'aicgp-history'),
+        'aicgp-models' => array('icon' => 'analytics', 'label' => 'Modelos', 'url' => 'aicgp-models'),
+        'aicgp-settings' => array('icon' => 'admin-settings', 'label' => 'Ajustes', 'url' => 'aicgp-settings'),
+        'aicgp-logs' => array('icon' => 'editor-alignleft', 'label' => 'Logs', 'url' => 'aicgp-logs'),
+    );
+    ?>
+    <nav class="aicgp-sidebar" style="width: 260px; background: var(--aicgp-bg-secondary); border-right: 1px solid var(--aicgp-border-color); padding: 20px 0; position: fixed; height: 100vh; overflow-y: auto; z-index: 100;">
+        <!-- Logo -->
+        <div style="padding: 0 20px 20px; border-bottom: 1px solid var(--aicgp-border-color);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 42px; height: 42px; background: linear-gradient(135deg, var(--aicgp-neon-blue), var(--aicgp-neon-purple)); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <span class="dashicons dashicons-superhero" style="color: white; font-size: 22px;"></span>
+                </div>
+                <div>
+                    <div style="font-weight: 700; font-size: 16px; color: var(--aicgp-text-primary);">AI Content</div>
+                    <div style="font-size: 11px; color: var(--aicgp-neon-green);">v<?php echo AICGP_VERSION; ?></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <div style="padding: 16px 20px; border-bottom: 1px solid var(--aicgp-border-color);">
+            <div style="font-size: 11px; color: var(--aicgp-text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">Tema</div>
+            <div style="display: flex; gap: 6px;">
+                <button class="aicgp-theme-btn" data-theme="light" style="flex: 1; padding: 8px; background: <?php echo $theme_mode === 'light' ? 'var(--aicgp-neon-blue)' : 'var(--aicgp-bg-tertiary)'; ?>; border: 1px solid var(--aicgp-border-color); border-radius: 8px; cursor: pointer; color: <?php echo $theme_mode === 'light' ? 'white' : 'var(--aicgp-text-secondary)'; ?>;">
+                    <span class="dashicons dashicons-sun" style="font-size: 16px;"></span>
+                </button>
+                <button class="aicgp-theme-btn" data-theme="dark" style="flex: 1; padding: 8px; background: <?php echo $theme_mode === 'dark' ? 'var(--aicgp-neon-purple)' : 'var(--aicgp-bg-tertiary)'; ?>; border: 1px solid var(--aicgp-border-color); border-radius: 8px; cursor: pointer; color: <?php echo $theme_mode === 'dark' ? 'white' : 'var(--aicgp-text-secondary)'; ?>;">
+                    <span class="dashicons dashicons-moon" style="font-size: 16px;"></span>
+                </button>
+                <button class="aicgp-theme-btn" data-theme="system" style="flex: 1; padding: 8px; background: <?php echo $theme_mode === 'system' ? 'var(--aicgp-neon-green)' : 'var(--aicgp-bg-tertiary)'; ?>; border: 1px solid var(--aicgp-border-color); border-radius: 8px; cursor: pointer; color: <?php echo $theme_mode === 'system' ? 'white' : 'var(--aicgp-text-secondary)'; ?>;">
+                    <span class="dashicons dashicons-desktop" style="font-size: 16px;"></span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <div style="padding: 16px 12px;">
+            <?php foreach ($nav_items as $page => $item): ?>
+            <a href="<?php echo admin_url('admin.php?page=' . $item['url']); ?>" 
+               class="aicgp-nav-item <?php echo $current_page === $page ? 'active' : ''; ?>"
+               style="display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-radius: 10px; text-decoration: none; color: <?php echo $current_page === $page ? 'var(--aicgp-neon-blue)' : 'var(--aicgp-text-secondary)'; ?>; <?php echo $current_page === $page ? 'background: rgba(0, 212, 255, 0.1);' : ''; ?> margin-bottom: 4px;">
+                <span class="dashicons dashicons-<?php echo $item['icon']; ?>"></span>
+                <span style="font-weight: 500;"><?php echo $item['label']; ?></span>
+                <?php if ($page === 'aicgp-apis' && $connected > 0): ?>
+                <span class="aicgp-status aicgp-status-online" style="margin-left: auto;"></span>
+                <?php endif; ?>
+                <?php if ($page === 'aicgp-logs' && $log_stats['errors'] > 0): ?>
+                <span class="aicgp-badge aicgp-badge-danger" style="margin-left: auto;"><?php echo $log_stats['errors']; ?></span>
+                <?php endif; ?>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </nav>
+    <?php
+}
+
+/**
+ * Render page header
+ */
+function aicgp_render_header(string $title, string $subtitle = '', string $action_url = '', string $action_label = ''): void {
+    ?>
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding: 24px; background: var(--aicgp-bg-card); border-bottom: 1px solid var(--aicgp-border-color); border-radius: 16px 16px 0 0;">
+        <div>
+            <h1 style="font-size: 28px; font-weight: 700; color: var(--aicgp-text-primary); margin: 0;"><?php echo $title; ?></h1>
+            <?php if ($subtitle): ?>
+            <p style="color: var(--aicgp-text-muted); margin: 4px 0 0;"><?php echo $subtitle; ?></p>
+            <?php endif; ?>
+        </div>
+        <?php if ($action_url && $action_label): ?>
+        <a href="<?php echo $action_url; ?>" class="aicgp-btn aicgp-btn-primary" style="display: flex; align-items: center; gap: 8px;">
+            <span class="dashicons dashicons-plus"></span>
+            <?php echo $action_label; ?>
+        </a>
+        <?php endif; ?>
+    </header>
+    <?php
+}
+
+/**
+ * Render card widget
+ */
+function aicgp_card(string $title, string $content = '', array $buttons = array()): void {
+    ?>
+    <div class="aicgp-card" style="background: var(--aicgp-bg-card); border: 1px solid var(--aicgp-border-color); border-radius: 16px; overflow: hidden; margin-bottom: 24px;">
+        <?php if ($title): ?>
+        <div style="padding: 16px 20px; border-bottom: 1px solid var(--aicgp-border-color); background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), rgba(168, 85, 247, 0.05));">
+            <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: var(--aicgp-text-primary);"><?php echo $title; ?></h3>
+        </div>
+        <?php endif; ?>
+        <?php if ($content): ?>
+        <div style="padding: 20px;"><?php echo $content; ?></div>
+        <?php endif; ?>
+    </div>
+    <?php
 }
